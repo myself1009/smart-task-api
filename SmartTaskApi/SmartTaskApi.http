@@ -1,0 +1,6 @@
+@SmartTaskApi_HostAddress = http://localhost:5141
+
+GET {{SmartTaskApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

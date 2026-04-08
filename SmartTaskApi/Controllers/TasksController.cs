@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SmartTaskApi.Data;
 using SmartTaskApi.Models;
+using SmartTaskApi.Services;
 
 namespace SmartTaskApi.Controllers
 {
@@ -9,10 +10,12 @@ namespace SmartTaskApi.Controllers
     public class TasksController : ControllerBase
     {
         private readonly TaskRepository _repo;
+        private readonly TaskService _taskService;
 
-        public TasksController(TaskRepository repo)
+        public TasksController(TaskRepository repo, TaskService taskService)
         {
             _repo = repo;
+            _taskService = taskService;
         }
 
         [HttpGet]
@@ -32,8 +35,13 @@ namespace SmartTaskApi.Controllers
         [HttpPost]
         public IActionResult Create(TaskItem task)
         {
+            _taskService.EnrichTask(task);
+
             var created = _repo.Add(task);
             return Ok(created);
         }
+
+
+      
     }
 }

@@ -4,18 +4,22 @@ namespace SmartTaskApi.Data
 {
     public class TaskRepository
     {
-        private readonly List<TaskItem> _tasks = new();
-        private int _id = 1;
+        private readonly TaskDbContext _context;
 
-        public List<TaskItem> GetAll() => _tasks;
+        public TaskRepository(TaskDbContext context)
+        {
+            _context = context;
+        }
+
+        public List<TaskItem> GetAll() => _context.Tasks.ToList();
 
         public TaskItem GetById(int id) =>
-            _tasks.FirstOrDefault(t => t.Id == id);
+            _context.Tasks.FirstOrDefault(t => t.Id == id);
 
         public TaskItem Add(TaskItem task)
         {
-            task.Id = _id++;
-            _tasks.Add(task);
+            _context.Tasks.Add(task);
+            _context.SaveChanges();
             return task;
         }
     }

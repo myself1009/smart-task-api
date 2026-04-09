@@ -10,6 +10,8 @@ namespace SmartTaskApi.Data
         }
 
         public DbSet<TaskItem> Tasks { get; set; }
+        public DbSet<BookInventory> BookInventory { get; set; }
+        public DbSet<BookSales> BookSales { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -22,6 +24,26 @@ namespace SmartTaskApi.Data
                 entity.Property(e => e.Description).IsRequired();
                 entity.Property(e => e.Priority).HasMaxLength(50);
                 entity.Property(e => e.Summary).HasMaxLength(500);
+            });
+
+            modelBuilder.Entity<BookInventory>(entity =>
+            {
+                entity.ToTable("BookInventory");
+                entity.HasKey(e => e.BookID);
+                entity.Property(e => e.CreatedDate).HasDefaultValueSql("GETDATE()");
+            });
+
+            modelBuilder.Entity<BookSales>(entity =>
+            {
+                entity.ToTable("BookSales");
+                entity.HasKey(e => e.SaleID);
+                entity.Property(e => e.SaleDate).HasDefaultValueSql("GETDATE()");
+                entity.Property(e => e.TotalAmount).HasComputedColumnSql("[QuantitySold] * [UnitPrice]", stored: true);
+
+                entity.HasOne(e => e.Book)
+                    .WithMany(b => b.BookSales)
+                    .HasForeignKey(e => e.BookID)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }
